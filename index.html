@@ -74,6 +74,20 @@ mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent),linea
 .ptxt{position:absolute;left:13.2%;top:15.95%;transform:translateY(-52%);font:700 5.5cqw/1 Montserrat,sans-serif;letter-spacing:-.01em;white-space:nowrap;
 background:linear-gradient(180deg,#25cde4 10%,#0b8fae 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .15cqw 0 rgba(255,255,255,.85))}
 .ptxt b{font-weight:800}
+.ptxt .chev{display:inline-block;margin-left:.6cqw;font-size:3.4cqw;vertical-align:.4cqw}
+.pbtn{position:absolute;left:8.8%;top:12.24%;width:82.5%;height:6.97%;border:0;border-radius:99px;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}
+.pbtn:hover{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 6px 20px rgba(20,190,220,.3)}
+.pbtn:focus-visible{outline:3px solid #0a93ad;outline-offset:3px}
+.gpop{position:absolute;left:8.8%;right:8.8%;top:20%;z-index:4;padding:clamp(14px,3.6cqw,22px);border-radius:clamp(18px,4.4cqw,28px);background:rgba(255,255,255,.94);border:1.5px solid #fff;box-shadow:0 16px 40px rgba(10,120,150,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.gpop[hidden]{display:none}
+.gpop h3{margin:0 0 10px;font:800 clamp(16px,4cqw,22px)/1.2 Montserrat,sans-serif}
+.gpop p{margin:10px 0 0;font-size:clamp(13px,3cqw,15px);color:var(--soft);line-height:1.45}
+.gseg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.gseg button{min-height:44px;padding:0 4px;border-radius:14px;border:1.5px solid #fff;background:rgba(220,246,251,.9);font:800 16px Montserrat,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
+.gseg button:hover{background:#fff}
+.gseg button[aria-pressed=true]{background:linear-gradient(180deg,#3fdcef,#11b3cf);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(20,190,220,.4)}
+.gseg button:focus-visible{outline:3px solid #0a93ad;outline-offset:2px}
+.gnote{margin:8px 0 14px;font-size:14px;color:var(--soft)}
 .pbar{position:absolute;left:36.914%;top:14.323%;width:50.195%;height:2.604%;border-radius:99px;background:linear-gradient(180deg,#a4e3f2,#b0ebf7 55%,#b8f0fa);box-shadow:inset 0 .2cqw .5cqw rgba(40,140,170,.28),0 0 0 .15cqw rgba(255,255,255,.75)}
 .pbar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(180deg,#5ffcfd,#19e6f5 30%,#16dcef 70%,#4cf7fb);box-shadow:0 0 1.4cqw rgba(30,232,250,.75);transition:width 1.4s cubic-bezier(.4,0,.2,1)}
 .pbar i::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2.6cqw;border-radius:99px;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(170,255,255,.5) 60%,transparent);opacity:.9}
@@ -121,8 +135,14 @@ h2{margin:0 0 10px;font:800 20px/1.2 Montserrat,sans-serif}
  <div class="screen" id="screen">
   <img src="empty.jpg" alt="AQUADAY: прозрачное тело с органами, стоящее в воде; внизу стакан, бутылка 0,5 л и бутылка 1 л">
   <canvas id="cv" aria-hidden="true"></canvas>
-  <div class="ptxt" role="progressbar" aria-valuemin="0" aria-valuemax="3000" aria-valuenow="0" id="pb" aria-label="Выпито за сегодня"><b id="amt">0</b> / 3 л</div>
+  <div class="ptxt" role="progressbar" aria-valuemin="0" aria-valuemax="3000" aria-valuenow="0" id="pb" aria-label="Выпито за сегодня"><b id="amt">0</b> / <span class="gv">3</span> л<span class="chev" aria-hidden="true">▾</span></div>
+  <button class="pbtn" id="gOpen" aria-label="Изменить дневную норму" aria-expanded="false" aria-controls="gPop"></button>
   <div class="pbar"><i id="barI"></i></div>
+  <div class="gpop" id="gPop" hidden role="dialog" aria-label="Дневная норма">
+   <h3>Моя дневная норма</h3>
+   <div class="gseg" role="group" aria-label="Дневная норма"></div>
+   <p>Ориентир — около 30 мл на 1 кг веса, больше в жару и при спорте. При болезнях почек или сердца норму лучше согласовать с врачом.</p>
+  </div>
   <div class="done" id="done">Цель выполнена!</div>
   <button class="cup" data-ml="200" aria-label="Выпил стакан, 200 мл"></button>
   <button class="cup" data-ml="500" aria-label="Выпил бутылку 0,5 литра"></button>
@@ -132,8 +152,11 @@ h2{margin:0 0 10px;font:800 20px/1.2 Montserrat,sans-serif}
 
 <section class="view" id="v-hist" aria-label="История" hidden>
  <div class="hist">
-  <div class="top"><h1>История</h1><p>Сегодня <b id="hAmt">0</b> из 3 л</p></div>
+  <div class="top"><h1>История</h1><p>Сегодня <b id="hAmt">0</b> из <span class="gv">3</span> л</p></div>
   <section class="panel">
+   <h2>Дневная норма</h2>
+   <div class="gseg" role="group" aria-label="Дневная норма"></div>
+   <p class="gnote">Новая норма действует с сегодняшнего дня, прошлые дни не пересчитываются.</p>
    <h2>Сегодня</h2>
    <p class="stats"><span><b id="pct">0%</b> от цели</span><span id="left">осталось 3 л</span></p>
    <ul class="log" id="log"></ul>
@@ -141,7 +164,7 @@ h2{margin:0 0 10px;font:800 20px/1.2 Montserrat,sans-serif}
   </section>
   <section class="panel">
    <h2>Последние 7 дней</h2>
-   <p class="note" style="margin:-6px 0 6px">Пунктир — цель 3 л</p>
+   <p class="note" style="margin:-6px 0 6px">Пунктир — дневная норма</p>
    <div class="week" id="week"></div>
    <p class="wk"><span>В среднем: <b id="avg">0 л</b> в день</span><span>Цель выполнена: <b id="hit">0 из 7</b> дней</span></p>
   </section>
@@ -151,13 +174,13 @@ h2{margin:0 0 10px;font:800 20px/1.2 Montserrat,sans-serif}
 
 <section class="view" id="v-tips" aria-label="Советы" hidden>
  <div class="hist">
-  <div class="top"><h1>Советы</h1><p>Сегодня <b id="tAmt">0</b> из 3 л</p></div>
+  <div class="top"><h1>Советы</h1><p>Сегодня <b id="tAmt">0</b> из <span class="gv">3</span> л</p></div>
   <div class="tip" role="status" aria-live="polite">
    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4C24 4 9 21 9 31a15 15 0 0 0 30 0C39 21 24 4 24 4Z" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="2.5"/><path d="M17 31a7 7 0 0 0 7 7" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>
    <div><h2 id="tipH">Умный совет</h2><p id="tipP"></p><small id="tipS"></small></div>
   </div>
   <section class="panel" style="grid-column:1/-1">
-   <h2>Как пить 3 литра без усилий</h2>
+   <h2>Как пить <span class="gv">3</span> л без усилий</h2>
    <ul class="tl" id="tl"></ul>
    <p class="note" style="margin-top:14px">Советы общие. Если у вас болезни почек или сердца, или врач ограничил вам жидкость, согласуйте дневную норму с врачом.</p>
   </section>
@@ -169,11 +192,11 @@ h2{margin:0 0 10px;font:800 20px/1.2 Montserrat,sans-serif}
   <div class="top"><h1>Призы</h1></div>
   <section class="panel">
    <h2>Мой приз</h2>
-   <div class="streak"><div><b id="stNow">0</b>дней подряд с 3 л</div><div><b id="stBest">0</b>лучшая серия</div></div>
+   <div class="streak"><div><b id="stNow">0</b>дней подряд с нормой</div><div><b id="stBest">0</b>лучшая серия</div></div>
    <label class="lbl" for="pText">Чем я себя награжу</label>
    <input class="field" id="pText" maxlength="80" placeholder="Например: массаж или новая книга" autocomplete="off">
    <div class="chips" id="pIdeas"></div>
-   <span class="lbl" id="pTL">Сколько дней подряд выпивать 3 л</span>
+   <span class="lbl" id="pTL">Сколько дней подряд выполнять норму</span>
    <div class="seg" id="pSeg" role="group" aria-labelledby="pTL"></div>
    <div class="sbar"><i id="pBar"></i></div>
    <p class="pstat" id="pStat"></p>
@@ -195,7 +218,7 @@ h2{margin:0 0 10px;font:800 20px/1.2 Montserrat,sans-serif}
 
 <script>
 {
-const GOAL=3000,KEY='aquaday.v1',OX=280,OY=280,MW=470,MH=910,TOPW=466,BOTY=1168;
+const DEF=3000,GOALS=[1000,2000,3000,4000,5000],KEY='aquaday.v1',OX=280,OY=280,MW=470,MH=910,TOPW=466,BOTY=1168;
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NAMES={200:'Стакан',500:'Бутылка 0,5 л',1000:'Бутылка 1 л'};
@@ -211,8 +234,16 @@ let today=dkey();
 const list=()=>days[today]||(days[today]=[]);
 const total=k=>(days[k]||[]).reduce((s,e)=>s+e.ml,0);
 const fmt=ml=>(ml/1000).toLocaleString('ru-RU',{maximumFractionDigits:2});
-const frac=()=>Math.min(total(today)/GOAL,1);
-let col=null,chain=Promise.resolve();
+let gset={log:{}};
+const cleanGoal=o=>{const log={};if(o&&o.log&&typeof o.log==='object')for(const k in o.log)if(/^\d{4}-\d\d-\d\d$/.test(k)&&GOALS.includes(o.log[k]))log[k]=o.log[k];return{log}};
+try{gset=cleanGoal(JSON.parse(localStorage.getItem(KEY+'.goal')||'{}'))}catch(e){}
+function goalFor(k){let best='',g=DEF;for(const d in gset.log)if(d<=k&&d>best){best=d;g=gset.log[d]}return g}
+const G=()=>goalFor(today);
+const met=k=>total(k)>=goalFor(k);
+const frac=()=>Math.min(total(today)/G(),1);
+let col=null,chain=Promise.resolve(),gcChain=Promise.resolve();
+function saveGoal(){try{localStorage.setItem(KEY+'.goal',JSON.stringify(gset))}catch(e){}
+ if(col){const v={log:{...gset.log}};gcChain=gcChain.then(()=>col.doc('goal').set(v)).catch(()=>{})}}
 function save(k){
  try{localStorage.setItem(KEY,JSON.stringify(days))}catch(e){}
  if(col){const entries=(days[k]||[]).slice();chain=chain.then(()=>col.doc(k).set({entries,total:entries.reduce((s,e)=>s+e.ml,0)})).catch(()=>{})}
@@ -284,9 +315,9 @@ function play(){
 }
 
 /* ---- tips, prize and streaks ---- */
-const TIPS=[
- ['Стакан сразу после пробуждения','Начни утро с 200 мл, пока не взялся за телефон и кофе. Это первый шаг из пятнадцати.'],
- ['Пей по расписанию, а не по жажде','3 л — это 15 стаканов. С 8:00 до 22:00 получается примерно стакан каждые 56 минут.'],
+const TIPS=g=>{const n=Math.round(g/200),m=Math.round(840/n);return[
+ ['Стакан сразу после пробуждения',`Начни утро с 200 мл, пока не взялся за телефон и кофе. Это первый из ${n} стаканов дня.`],
+ ['Пей по расписанию, а не по жажде',`${fmt(g)} л — это ${n} стаканов. С 8:00 до 22:00 получается примерно стакан каждые ${mins(m)}.`],
  ['Привяжи воду к привычкам','Стакан перед каждой едой, после каждого кофе и после каждой встречи. Привычки сами напомнят.'],
  ['Держи бутылку на виду','Бутылка 0,5 л на столе — и ты выпиваешь её незаметно. Пустая — сразу отметь и налей новую.'],
  ['Пей равномерно, а не залпом','Литр за раз хуже, чем четыре стакана за пару часов: вода усваивается спокойнее, и меньше бегать.'],
@@ -294,10 +325,10 @@ const TIPS=[
  ['Жара и спорт — пей больше','В жару и после тренировки добавь 0,5–1 л сверх обычного — ты теряешь воду с потом.'],
  ['Смотри на цвет','Светло-соломенный цвет мочи — хороший знак. Тёмный — пора пить.'],
  ['Не добирай норму перед сном','Основной объём — до 20:00. Последний стакан — за час-два до сна, чтобы спать спокойно.'],
-];
+]};
 const IDEAS=['Массаж','Новая книга','Поход в кино','Красивая бутылка для воды','Спа-день','Ужин в любимом месте'];
 const TARGETS=[3,7,14,30];
-const BADGES=[[1,'Первый день с 3 л'],[3,'3 дня подряд'],[7,'Неделя подряд'],[14,'Две недели'],[30,'Месяц подряд']];
+const BADGES=[[1,'Первый день с нормой'],[3,'3 дня подряд'],[7,'Неделя подряд'],[14,'Две недели'],[30,'Месяц подряд']];
 let prize={text:'',target:7,from:''};
 try{Object.assign(prize,JSON.parse(localStorage.getItem(KEY+'.prize')||'{}'))}catch(e){}
 const cleanPrize=o=>({text:typeof o.text==='string'?o.text.slice(0,80):'',target:TARGETS.includes(o.target)?o.target:7,from:/^\d{4}-\d\d-\d\d$/.test(o.from||'')?o.from:''});
@@ -307,22 +338,23 @@ function savePrize(){try{localStorage.setItem(KEY+'.prize',JSON.stringify(prize)
  if(col){const v={...prize};pChain=pChain.then(()=>col.doc('prize').set(v)).catch(()=>{})}}
 const shift=(k,n)=>{const [y,m,d]=k.split('-').map(Number),dt=new Date(y,m-1,d+n);return dkey(dt)};
 function streak(from){ // consecutive 3-L days ending today (or yesterday if today is not done yet)
- let k=total(today)>=GOAL?today:shift(today,-1),n=0;
- while(total(k)>=GOAL&&(!from||k>=from)){n++;k=shift(k,-1)}
+ let k=met(today)?today:shift(today,-1),n=0;
+ while(met(k)&&(!from||k>=from)){n++;k=shift(k,-1)}
  return n;
 }
-function best(){const ks=Object.keys(days).filter(k=>total(k)>=GOAL).sort();let b=0,c=0,prev='';
+function best(){const ks=Object.keys(days).filter(met).sort();let b=0,c=0,prev='';
  for(const k of ks){c=prev&&shift(prev,1)===k?c+1:1;b=Math.max(b,c);prev=k}return b}
+const mins=m=>m>=90?`${Math.floor(m/60)} ч${m%60?' '+m%60+' мин':''}`:m+' минут';
 const hm=h=>{h=Math.max(0,Math.min(h,23.99));return `${pad(Math.floor(h))}:${pad(Math.round((h%1)*60)%60)}`};
 function smart(){
- const now=new Date(),h=now.getHours()+now.getMinutes()/60,t=total(today),rem=GOAL-t,L=list();
+ const GOAL=G(),n=Math.round(GOAL/200),m=Math.round(840/n),now=new Date(),h=now.getHours()+now.getMinutes()/60,t=total(today),rem=GOAL-t,L=list();
  const exp=GOAL*Math.min(Math.max((h-8)/14,0),1),since=L.length?(Date.now()-L[L.length-1].t)/3.6e6:null;
  if(t>=GOAL)return['Цель выполнена','Сегодня организм наполнен. Дальше пей по жажде — через силу больше не нужно.','Завтра в 8:00 всё начнётся заново.'];
- if(h<8)return['Доброе утро','Начни день со стакана воды сразу после пробуждения.',`План на сегодня: 15 стаканов, примерно каждые 56 минут с 8:00 до 22:00.`];
- if(h>=21&&rem>800)return['Поздний вечер',`До цели ${fmt(rem)} л. Не добирай всё перед сном: выпей стакан сейчас, а завтра начни раньше.`,'Основной объём лучше выпивать до 20:00.'];
- if(since!==null&&since>=2&&h<21)return['Пора сделать глоток',`Последняя запись была ${Math.floor(since)} ч назад. Выпей стакан — так вода распределяется равномерно.`,`Сейчас ${fmt(t)} л из 3 л.`];
- if(exp-t>=400)return['Ты отстаёшь от графика',`К ${hm(h)} по плану около ${fmt(Math.round(exp/100)*100)} л, а у тебя ${fmt(t)} л. Выпей 0,5 л в ближайший час.`,'Не залпом: бутылку можно растянуть на 15–20 минут.'];
- if(t-exp>=400)return['Ты опережаешь график','Отличный темп! Дальше достаточно стакана раз в час.',`Осталось ${fmt(rem)} л.`];
+ if(h<8)return['Доброе утро','Начни день со стакана воды сразу после пробуждения.',`План на сегодня: ${n} стаканов, примерно каждые ${mins(m)} с 8:00 до 22:00.`];
+ if(h>=21&&rem>Math.min(800,GOAL*.3))return['Поздний вечер',`До цели ${fmt(rem)} л. Не добирай всё перед сном: выпей стакан сейчас, а завтра начни раньше.`,'Основной объём лучше выпивать до 20:00.'];
+ if(since!==null&&since>=2&&h<21)return['Пора сделать глоток',`Последняя запись была ${Math.floor(since)} ч назад. Выпей стакан — так вода распределяется равномерно.`,`Сейчас ${fmt(t)} л из ${fmt(GOAL)} л.`];
+ if(exp-t>=Math.max(200,GOAL*.13))return['Ты отстаёшь от графика',`К ${hm(h)} по плану около ${fmt(Math.round(exp/100)*100)} л, а у тебя ${fmt(t)} л. Выпей ${GOAL>=3000?'0,5 л':'стакан'} в ближайший час.`,'Не залпом: бутылку можно растянуть на 15–20 минут.'];
+ if(t-exp>=Math.max(200,GOAL*.13))return['Ты опережаешь график','Отличный темп! Дальше достаточно стакана раз в час.',`Осталось ${fmt(rem)} л.`];
  const nx=8+(t+200)/GOAL*14;
  return['Ты в графике',`Следующий стакан — около ${hm(Math.max(nx,h))}.`,`Осталось ${fmt(rem)} л, это ${Math.ceil(rem/200)} стаканов.`];
 }
@@ -340,7 +372,6 @@ function renderTips(){
  $('pWon').hidden=!won;$('pWonT').textContent=name?`Приз заработан: ${name}. Порадуй себя!`:'Приз заработан! Впиши выше, чем ты себя наградишь.';
  $('badges').innerHTML=BADGES.map(([n,l])=>`<li class="${bs>=n?'on':''}"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2C15 2 5 13 5 19a10 10 0 0 0 20 0C25 13 15 2 15 2Z" fill="${bs>=n?'#17d0e8':'#d6f1f6'}" stroke="${bs>=n?'#0a93ad':'#a9dbe5'}" stroke-width="1.5"/></svg>${l}</li>`).join('');
 }
-$('tl').innerHTML=TIPS.map(([h,t])=>`<li><b>${h}</b><span>${t}</span></li>`).join('');
 $('pIdeas').innerHTML=IDEAS.map(i=>`<button type="button">${i}</button>`).join('');
 $('pIdeas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prize.text=b.textContent;$('pText').value=prize.text;savePrize();renderTips()});
 let pT=0;
@@ -355,6 +386,11 @@ function render(){
  $('amt').textContent=fmt(t);$('hAmt').textContent=fmt(t)+' л';$('tAmt').textContent=fmt(t)+' л';
  $('barI').style.width=(f*100).toFixed(1)+'%';f>0?$('barI').removeAttribute('data-z'):$('barI').setAttribute('data-z','');
  $('pb').setAttribute('aria-valuenow',t);
+ const GOAL=G();
+ document.querySelectorAll('.gv').forEach(e=>e.textContent=fmt(GOAL));
+ $('pb').setAttribute('aria-valuemax',GOAL);
+ document.querySelectorAll('.gseg').forEach(e=>e.innerHTML=GOALS.map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===GOAL}">${g/1000} л</button>`).join(''));
+ $('tl').innerHTML=TIPS(GOAL).map(([h,x])=>`<li><b>${h}</b><span>${x}</span></li>`).join('');
  $('pct').textContent=Math.round(t/GOAL*100)+'%';
  $('left').textContent=t>=GOAL?'цель выполнена':`осталось ${fmt(GOAL-t)} л`;
  const L=list();
@@ -363,12 +399,12 @@ function render(){
   :'<li class="empty">Пока ни глотка. Нажми на стакан или бутылку.</li>';
  $('undo').disabled=!L.length;
  const W=[];for(let i=6;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);W.push(dt)}
- const maxv=Math.max(GOAL*1.15,...W.map(dt=>total(dkey(dt)))),gl=(GOAL/maxv*100).toFixed(1);
- $('week').innerHTML=W.map(dt=>{const k=dkey(dt),v=total(k);
+ const maxv=Math.max(...W.map(dt=>goalFor(dkey(dt))*1.15),...W.map(dt=>total(dkey(dt))));
+ $('week').innerHTML=W.map(dt=>{const k=dkey(dt),v=total(k),gl=(goalFor(k)/maxv*100).toFixed(1);
   return `<div class="col${k===today?' today':''}"><span class="v">${v?fmt(v):'—'}</span><div class="t"><b style="bottom:${gl}%"></b><i style="height:${(v/maxv*100).toFixed(1)}%"></i></div><span class="d">${dt.toLocaleDateString('ru-RU',{weekday:'short'})}</span></div>`}).join('');
  const vals=W.map(dt=>total(dkey(dt)));
  $('avg').textContent=fmt(Math.round(vals.reduce((a,b)=>a+b,0)/7/10)*10)+' л';
- $('hit').textContent=vals.filter(v=>v>=GOAL).length+' из 7';
+ $('hit').textContent=W.filter(dt=>met(dkey(dt))).length+' из 7';
  $('done').classList.toggle('on',t>=GOAL&&!flowing);
  renderTips();
  if(!flowing)goTo(f,700);
@@ -381,9 +417,15 @@ function drink(ml,btn){
  btn.classList.add('tap');setTimeout(()=>btn.classList.remove('tap'),180);
  if(reduce){render();return}
  flowing=true;render();play();
- if(was<GOAL&&total(today)>=GOAL)setTimeout(()=>{shine=1},3400);
+ if(was<G()&&total(today)>=G())setTimeout(()=>{shine=1},3400);
 }
 document.querySelectorAll('.cup').forEach(b=>b.addEventListener('click',()=>drink(+b.dataset.ml,b)));
+function setGoal(g){if(!GOALS.includes(g)||g===G())return;gset.log[today]=g;saveGoal();render()}
+document.addEventListener('click',e=>{const b=e.target.closest('.gseg button');if(b){const inPop=!!b.closest('#gPop');setGoal(+b.dataset.g);if(inPop)setTimeout(()=>togglePop(false),250)}});
+function togglePop(on){$('gPop').hidden=!on;$('gOpen').setAttribute('aria-expanded',on);if(on)$('gPop').querySelector('[aria-pressed=true]')?.focus()}
+$('gOpen').addEventListener('click',e=>{e.stopPropagation();togglePop($('gPop').hidden)});
+document.addEventListener('pointerdown',e=>{if(!$('gPop').hidden&&!e.target.closest('#gPop,#gOpen'))togglePop(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gPop').hidden){togglePop(false);$('gOpen').focus()}});
 $('undo').addEventListener('click',()=>{if(list().pop()){save(today);render()}});
 $('log').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;list().splice(+b.dataset.i,1);save(today);render()});
 function route(){const v={'#history':'hist','#tips':'tips','#prizes':'prize'}[location.hash]||'track';
@@ -401,8 +443,9 @@ render();
  if(!id)return;
  col=db.collection('data/users/'+id);let first=true;
  col.onSnapshot(s=>{
-  const remote={};let rp=null;for(const doc of s.docs){if(!doc.exists)continue;if(doc.id==='prize')rp=cleanPrize(doc.data()||{});else if(/^\d{4}-\d\d-\d\d$/.test(doc.id))remote[doc.id]=clean((doc.data()||{}).entries)}
+  const remote={};let rp=null,rgo=null;for(const doc of s.docs){if(!doc.exists)continue;if(doc.id==='prize')rp=cleanPrize(doc.data()||{});else if(doc.id==='goal')rgo=cleanGoal(doc.data()||{});else if(/^\d{4}-\d\d-\d\d$/.test(doc.id))remote[doc.id]=clean((doc.data()||{}).entries)}
   if(rp&&!(first&&!rp.text&&prize.text)){prize=rp;try{localStorage.setItem(KEY+'.prize',JSON.stringify(prize))}catch(e){}}else if(first&&prize.text)savePrize();
+  if(rgo){if(first){const m={...gset.log,...rgo.log};const changed=Object.keys(m).length!==Object.keys(rgo.log).length;gset={log:m};if(changed)saveGoal()}else gset=rgo;try{localStorage.setItem(KEY+'.goal',JSON.stringify(gset))}catch(e){}}else if(first&&Object.keys(gset.log).length)saveGoal();
   if(first){first=false;
    const keys=new Set([...Object.keys(days),...Object.keys(remote)]);
    for(const k of keys){const m=new Map();for(const e of [...(remote[k]||[]),...(days[k]||[])])m.set(e.t+':'+e.ml,e);
