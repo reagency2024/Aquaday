@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AQUADAY — трекер воды</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clean wellness — the person's own AQUADAY artwork is the app screen.
+   IDEA: the glass body from the artwork is a vessel; each drink flows through its organs and the water rises from feet to head.
+   PICTURE: the two supplied illustrations: the empty body, and the filled body revealed over it from the feet up as water is drunk, with organ glow.
+   COLOUR and TYPE: the artwork's aqua and deep teal in both themes; Montserrat 800 for figures, Manrope for text.
+   LAYOUT: four tabs. Tracker: the artwork fills the screen. History: the day's log and the week. Tips: a smart tip for right now and practical advice. Prizes: the reward, streak and badges. */
+:root{color-scheme:light;--ink:#0b4f5f;--soft:#4b8794;--acc:#14c8de;--acc2:#0a93ad;
+--card:rgba(255,255,255,.55);--line:rgba(255,255,255,.95);--shadow:0 10px 30px rgba(20,140,170,.16)}
+*{box-sizing:border-box;min-width:0}
+html{background:#c4eff7}
+body{margin:0;color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow:hidden;height:100vh;height:100svh;background:#cdf3f9}
+.back{position:fixed;inset:0;overflow:hidden;z-index:0;background:linear-gradient(180deg,#e2f9fc,#bfeef6)}
+.back img{position:absolute;inset:-80px;width:calc(100% + 160px);height:calc(100% + 160px);object-fit:cover;filter:blur(36px) saturate(1.15);opacity:.85}
+.view{position:fixed;inset:0 0 var(--nav) 0;z-index:1}
+:root{--nav:76px}
+#v-track{display:grid;place-items:center;overflow:hidden}
+#v-hist,#v-tips,#v-prize{overflow-y:auto;padding:clamp(18px,4vw,44px) max(4vw,14px) 24px}
+#v-track[hidden],#v-hist[hidden],#v-tips[hidden],#v-prize[hidden]{display:none}
+.screen{position:relative;width:min(calc((100vh - var(--nav))*2/3),100vw);width:min(calc((100svh - var(--nav))*2/3),100vw);aspect-ratio:2/3;container-type:inline-size;
+-webkit-mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent),linear-gradient(transparent,#000 3%,#000 97%,transparent);-webkit-mask-composite:source-in;
+mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent),linear-gradient(transparent,#000 3%,#000 97%,transparent);mask-composite:intersect}
+.tabs{position:fixed;z-index:3;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:99px;background:rgba(255,255,255,.62);border:1.5px solid #fff;box-shadow:0 8px 26px rgba(20,140,170,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.tabs a{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 clamp(12px,3.4vw,22px);border-radius:99px;color:var(--ink);font-weight:700;text-decoration:none;white-space:nowrap}
+.tabs a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current=page]{background:linear-gradient(180deg,#3fdcef,#11b3cf);color:#fff;box-shadow:0 4px 14px rgba(20,190,220,.45)}
+.tabs{max-width:calc(100vw - 16px)}
+@media(max-width:520px){.tabs{gap:2px;padding:4px}.tabs a{flex-direction:column;justify-content:center;gap:2px;min-height:52px;min-width:72px;padding:0 10px;font-size:12px;border-radius:22px}}
+.tabs a:focus-visible{outline:3px solid #0a93ad;outline-offset:2px}
+.hist{max-width:980px;margin:0 auto;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.hist{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.hist .top,.hist .note{grid-column:1/-1}}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px}
+.top h1{margin:0;font:800 clamp(32px,6vw,46px)/1.05 Montserrat,sans-serif;background:linear-gradient(180deg,#1ec4df,#0a7f9a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top p{margin:0;font-size:17px;color:var(--soft)}.top p b{font:800 22px Montserrat,sans-serif;color:var(--acc2)}
+.tip{grid-column:1/-1;display:flex;gap:18px;align-items:flex-start;padding:22px 24px;border-radius:26px;color:#fff;background:linear-gradient(135deg,#37dcee,#0b9fc2);box-shadow:0 12px 32px rgba(10,150,185,.35)}
+.tip svg{flex:none;width:48px;height:48px}
+.tip h2{color:#fff;margin:0 0 4px}.tip p{margin:0;font-size:17px;max-width:62ch}.tip small{display:block;margin-top:10px;font-size:14px;opacity:.9}
+.field{width:100%;min-height:48px;font:600 16px Manrope,sans-serif;color:var(--ink);background:rgba(255,255,255,.85);border:1.5px solid #fff;border-radius:14px;padding:0 14px;box-shadow:inset 0 1px 3px rgba(0,80,100,.1)}
+.field:focus{outline:3px solid var(--acc);outline-offset:1px}
+.lbl{display:block;margin:12px 0 6px;font-weight:700;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button,.seg button{min-height:44px;padding:0 14px;border-radius:99px;border:1.5px solid #fff;background:rgba(255,255,255,.6);font:700 14px Manrope,sans-serif;color:var(--ink);cursor:pointer}
+.chips button:hover,.seg button:hover{background:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#3fdcef,#11b3cf);color:#fff;border-color:transparent}
+.chips button:focus-visible,.seg button:focus-visible{outline:3px solid #0a93ad;outline-offset:2px}
+.streak{display:flex;gap:10px 26px;flex-wrap:wrap;margin:4px 0 12px}
+.streak div{font-size:14px;color:var(--soft)}.streak b{display:block;font:800 30px/1.1 Montserrat,sans-serif;color:var(--acc2)}
+.sbar{height:14px;border-radius:99px;background:#c3ecf4;box-shadow:inset 0 1px 3px rgba(0,90,110,.18);overflow:hidden;margin-top:14px}
+.sbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(180deg,#5ffcfd,#16dcef);transition:width .8s}
+.pstat{margin:8px 0 0;font-weight:700}
+.won{margin-top:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#fff5c9,#ffe7a3);color:#6b4b00;font-weight:700}
+.won[hidden]{display:none}
+.badges{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.badges li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.45);color:var(--soft);font-size:14px;font-weight:700;line-height:1.25}
+.badges li svg{flex:none;width:30px;height:30px}
+.badges li.on{background:#fff;color:var(--ink);box-shadow:0 4px 14px rgba(20,160,190,.18)}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.tl li{position:relative;padding-left:30px}
+.tl li::before{content:"";position:absolute;left:4px;top:5px;width:14px;height:18px;background:linear-gradient(180deg,#5fe8f5,#13b6d2);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;clip-path:polygon(50% 0,100% 62%,92% 85%,70% 100%,30% 100%,8% 85%,0 62%)}
+.tl b{display:block}
+.tl span{color:var(--soft);font-size:15px}
+.wk{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;color:var(--soft);font-size:15px}.wk b{color:var(--ink)}
+.screen>img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+#cv{position:absolute;left:27.344%;top:18.229%;width:45.898%;height:59.245%;pointer-events:none}
+.ptxt{position:absolute;left:13.2%;top:15.95%;transform:translateY(-52%);font:700 5.5cqw/1 Montserrat,sans-serif;letter-spacing:-.01em;white-space:nowrap;
+background:linear-gradient(180deg,#25cde4 10%,#0b8fae 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .15cqw 0 rgba(255,255,255,.85))}
+.ptxt b{font-weight:800}
+.pbar{position:absolute;left:36.914%;top:14.323%;width:50.195%;height:2.604%;border-radius:99px;background:linear-gradient(180deg,#a4e3f2,#b0ebf7 55%,#b8f0fa);box-shadow:inset 0 .2cqw .5cqw rgba(40,140,170,.28),0 0 0 .15cqw rgba(255,255,255,.75)}
+.pbar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(180deg,#5ffcfd,#19e6f5 30%,#16dcef 70%,#4cf7fb);box-shadow:0 0 1.4cqw rgba(30,232,250,.75);transition:width 1.4s cubic-bezier(.4,0,.2,1)}
+.pbar i::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2.6cqw;border-radius:99px;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(170,255,255,.5) 60%,transparent);opacity:.9}
+.pbar i[data-z]::after{display:none}
+.done{position:absolute;left:8.8%;top:20.6%;padding:1.6cqw 3.6cqw;border-radius:99px;background:linear-gradient(90deg,#29d8ec,#0fb1cf);color:#fff;font:800 3.4cqw Manrope,sans-serif;white-space:nowrap;box-shadow:0 6px 22px rgba(20,190,220,.5);opacity:0;transition:opacity .6s;pointer-events:none}
+.done.on{opacity:1}
+.cup{position:absolute;top:78.125%;height:16.15%;width:27.83%;border:0;border-radius:4.8cqw;background:transparent;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent;transition:transform .15s,box-shadow .25s,background .25s}
+.cup:nth-of-type(1){left:4.199%}.cup:nth-of-type(2){left:36.23%;width:27.54%}.cup:nth-of-type(3){left:67.97%}
+.cup:hover{background:rgba(255,255,255,.18);box-shadow:0 0 0 2px rgba(255,255,255,.9),0 8px 26px rgba(20,190,220,.35)}
+.cup:active,.cup.tap{transform:scale(.95);background:rgba(120,235,250,.22)}
+.cup:focus-visible,.btn:focus-visible,.x:focus-visible{outline:3px solid #0a93ad;outline-offset:3px}
+.toast{position:absolute;left:50%;top:-2%;transform:translateX(-50%);font:800 5cqw Montserrat,sans-serif;color:#0a93ad;pointer-events:none;animation:toast 1.2s ease-out forwards;white-space:nowrap;text-shadow:0 0 10px #fff}
+@keyframes toast{to{transform:translate(-50%,-10cqw);opacity:0}}
+.side{display:grid;gap:18px}
+.panel{padding:18px 20px;background:var(--card);border:1.5px solid var(--line);border-radius:26px;box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+h2{margin:0 0 10px;font:800 20px/1.2 Montserrat,sans-serif}
+.stats{display:flex;justify-content:space-between;gap:10px;margin:0 0 6px;color:var(--soft);font-size:15px}
+.stats b{color:var(--acc2);font-weight:800}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;align-items:center;gap:12px;padding:4px 0;border-bottom:1px solid rgba(11,79,95,.1)}
+.log li:last-child{border:0}
+.log time{font-weight:700;width:3.2em;font-variant-numeric:tabular-nums;color:var(--soft)}
+.log span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log .ml{flex:none;font-weight:800;color:var(--acc2)}
+.x{width:44px;height:44px;flex:none;border:0;background:none;color:var(--soft);font-size:22px;border-radius:12px;cursor:pointer}
+.x:hover{background:rgba(20,200,222,.12);color:var(--ink)}
+.empty{color:var(--soft)}
+.btn{margin-top:12px;min-height:44px;width:100%;font:700 15px Manrope,sans-serif;color:var(--ink);background:rgba(255,255,255,.7);border:1.5px solid var(--line);border-radius:14px;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:default}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:220px;padding-top:6px}
+.col{display:grid;grid-template-rows:auto 1fr auto;height:100%;text-align:center;font-size:13px}
+.col .v{font-weight:700;color:var(--soft);white-space:nowrap}
+.col .t{position:relative}
+.col .t i{position:absolute;bottom:0;left:15%;right:15%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#5fe8f5,#13b6d2);min-height:3px;transition:height .8s}
+.col .t b{position:absolute;left:-4px;right:-4px;border-top:1.5px dashed var(--acc);z-index:1}
+.col .d{color:var(--soft)}.col.today .d{font-weight:800;color:var(--ink)}
+.note{font-size:13px;color:var(--soft);margin:0}
+@media(prefers-reduced-motion:reduce){.toast{animation:none;opacity:0}.bar i,.col .t i{transition:none}}
+</style>
+</head>
+<body>
+<div class="back" aria-hidden="true"><img src="empty.jpg" alt=""></div>
+
+<section class="view" id="v-track" aria-label="Трекер">
+ <div class="screen" id="screen">
+  <img src="empty.jpg" alt="AQUADAY: прозрачное тело с органами, стоящее в воде; внизу стакан, бутылка 0,5 л и бутылка 1 л">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <div class="ptxt" role="progressbar" aria-valuemin="0" aria-valuemax="3000" aria-valuenow="0" id="pb" aria-label="Выпито за сегодня"><b id="amt">0</b> / 3 л</div>
+  <div class="pbar"><i id="barI"></i></div>
+  <div class="done" id="done">Цель выполнена!</div>
+  <button class="cup" data-ml="200" aria-label="Выпил стакан, 200 мл"></button>
+  <button class="cup" data-ml="500" aria-label="Выпил бутылку 0,5 литра"></button>
+  <button class="cup" data-ml="1000" aria-label="Выпил бутылку 1 литр"></button>
+ </div>
+</section>
+
+<section class="view" id="v-hist" aria-label="История" hidden>
+ <div class="hist">
+  <div class="top"><h1>История</h1><p>Сегодня <b id="hAmt">0</b> из 3 л</p></div>
+  <section class="panel">
+   <h2>Сегодня</h2>
+   <p class="stats"><span><b id="pct">0%</b> от цели</span><span id="left">осталось 3 л</span></p>
+   <ul class="log" id="log"></ul>
+   <button class="btn" id="undo">Отменить последнее</button>
+  </section>
+  <section class="panel">
+   <h2>Последние 7 дней</h2>
+   <p class="note" style="margin:-6px 0 6px">Пунктир — цель 3 л</p>
+   <div class="week" id="week"></div>
+   <p class="wk"><span>В среднем: <b id="avg">0 л</b> в день</span><span>Цель выполнена: <b id="hit">0 из 7</b> дней</span></p>
+  </section>
+  <p class="note" id="note">Записи хранятся в этом браузере. Новый день начинается в полночь.</p>
+ </div>
+</section>
+
+<section class="view" id="v-tips" aria-label="Советы" hidden>
+ <div class="hist">
+  <div class="top"><h1>Советы</h1><p>Сегодня <b id="tAmt">0</b> из 3 л</p></div>
+  <div class="tip" role="status" aria-live="polite">
+   <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4C24 4 9 21 9 31a15 15 0 0 0 30 0C39 21 24 4 24 4Z" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="2.5"/><path d="M17 31a7 7 0 0 0 7 7" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>
+   <div><h2 id="tipH">Умный совет</h2><p id="tipP"></p><small id="tipS"></small></div>
+  </div>
+  <section class="panel" style="grid-column:1/-1">
+   <h2>Как пить 3 литра без усилий</h2>
+   <ul class="tl" id="tl"></ul>
+   <p class="note" style="margin-top:14px">Советы общие. Если у вас болезни почек или сердца, или врач ограничил вам жидкость, согласуйте дневную норму с врачом.</p>
+  </section>
+ </div>
+</section>
+
+<section class="view" id="v-prize" aria-label="Призы" hidden>
+ <div class="hist">
+  <div class="top"><h1>Призы</h1></div>
+  <section class="panel">
+   <h2>Мой приз</h2>
+   <div class="streak"><div><b id="stNow">0</b>дней подряд с 3 л</div><div><b id="stBest">0</b>лучшая серия</div></div>
+   <label class="lbl" for="pText">Чем я себя награжу</label>
+   <input class="field" id="pText" maxlength="80" placeholder="Например: массаж или новая книга" autocomplete="off">
+   <div class="chips" id="pIdeas"></div>
+   <span class="lbl" id="pTL">Сколько дней подряд выпивать 3 л</span>
+   <div class="seg" id="pSeg" role="group" aria-labelledby="pTL"></div>
+   <div class="sbar"><i id="pBar"></i></div>
+   <p class="pstat" id="pStat"></p>
+   <div class="won" id="pWon" hidden><span id="pWonT"></span><button class="btn" id="pNew">Приз получен — начать новую цель</button></div>
+  </section>
+  <section class="panel">
+   <h2>Награды</h2>
+   <ul class="badges" id="badges"></ul>
+  </section>
+ </div>
+</section>
+
+<nav class="tabs" aria-label="Разделы">
+ <a href="#tracker" data-v="track"><svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>Трекер</a>
+ <a href="#history" data-v="hist"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>История</a>
+ <a href="#tips" data-v="tips"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Советы</a>
+ <a href="#prizes" data-v="prize"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>Призы</a>
+</nav>
+
+<script>
+{
+const GOAL=3000,KEY='aquaday.v1',OX=280,OY=280,MW=470,MH=910,TOPW=466,BOTY=1168;
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NAMES={200:'Стакан',500:'Бутылка 0,5 л',1000:'Бутылка 1 л'};
+
+/* ---- state ---- */
+const pad=v=>String(v).padStart(2,'0');
+const dkey=(dt=new Date())=>`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
+const clean=a=>Array.isArray(a)?a.filter(e=>e&&typeof e.t==='number'&&[200,500,1000].includes(e.ml)).map(e=>({t:e.t,ml:e.ml})):[];
+let days={};
+try{days=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){days={}}
+for(const k in days)days[k]=clean(days[k]);
+let today=dkey();
+const list=()=>days[today]||(days[today]=[]);
+const total=k=>(days[k]||[]).reduce((s,e)=>s+e.ml,0);
+const fmt=ml=>(ml/1000).toLocaleString('ru-RU',{maximumFractionDigits:2});
+const frac=()=>Math.min(total(today)/GOAL,1);
+let col=null,chain=Promise.resolve();
+function save(k){
+ try{localStorage.setItem(KEY,JSON.stringify(days))}catch(e){}
+ if(col){const entries=(days[k]||[]).slice();chain=chain.then(()=>col.doc(k).set({entries,total:entries.reduce((s,e)=>s+e.ml,0)})).catch(()=>{})}
+}
+
+/* ---- canvas: the filled body (second artwork) revealed over the empty one ---- */
+const cv=$('cv'),cx=cv.getContext('2d');
+const mask=new Image();mask.src='mask.png';
+const full=new Image();full.src='full_body.jpg';
+let S=1;
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);S=cv.width/MW}
+const ro=new ResizeObserver(size);ro.observe(cv);
+
+// organs in artwork pixels: x, y, glow radius
+const ORG={brain:[512,335,46],eso:[512,425,22],lungs:[515,495,80],heart:[527,512,34],liver:[470,580,40],stom:[556,600,36],kid:[512,640,52],int:[505,690,56],blad:[510,750,24]};
+const SEQ=[['brain',0],['eso',150],['lungs',330],['heart',430],['liver',600],['stom',650],['kid',850],['int',950],['blad',1200]];
+const FLOW=[[512,362],[512,470],[520,560],[556,600],[530,640],[478,665],[505,700],[540,682],[512,745]];
+const LEGS=[[[512,752],[466,830],[462,950],[458,1090],[456,1150]],[[512,752],[556,830],[560,950],[558,1090],[562,1150]]];
+const glow={};let flowT=-1,legT=-1,lvl=0,topA=0,shine=0;
+
+function along(pts,t){ // point at fraction t of a polyline
+ let L=0;const seg=[];for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}
+ let s=t*L;for(let i=0;i<seg.length;i++){if(s<=seg[i]){const k=s/seg[i];return[pts[i][0]+(pts[i+1][0]-pts[i][0])*k,pts[i][1]+(pts[i+1][1]-pts[i][1])*k]}s-=seg[i]}
+ return pts[pts.length-1];
+}
+function dot(x,y,r,a){const X=(x-OX)*S,Y=(y-OY)*S,R=r*S,g=cx.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,`rgba(235,255,255,${a})`);g.addColorStop(.45,`rgba(110,240,255,${a*.6})`);g.addColorStop(1,'rgba(60,220,245,0)');cx.fillStyle=g;cx.beginPath();cx.arc(X,Y,R,0,7);cx.fill()}
+function trail(pts,t){if(t<0||t>1)return;for(let k=0;k<8;k++){const tt=t-k*.018;if(tt<0)break;const[x,y]=along(pts,tt);dot(x,y,14-k,.95-k*.1)}}
+function surf(W,ly,ph,amp){cx.beginPath();for(let x=0;x<=W;x+=4*S){const y=ly+amp*(Math.sin(x/(16*S)+ph)*1.6+Math.sin(x/(27*S)-ph*.7))*S;x?cx.lineTo(x,y):cx.moveTo(x,y)}}
+
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(now-last,50);last=now;
+ const W=cv.width,H=cv.height;
+ if(W&&H&&mask.complete&&mask.naturalWidth&&full.complete&&full.naturalWidth){
+  cx.globalCompositeOperation='source-over';cx.globalAlpha=1;cx.clearRect(0,0,W,H);
+  const ly=(BOTY-lvl*(BOTY-TOPW)-OY)*S,ph=now/650,amp=lvl>.995?0:1;
+  // filled body below the water line
+  if(lvl>0.001){cx.save();surf(W,ly,ph,amp);cx.lineTo(W,H);cx.lineTo(0,H);cx.closePath();cx.clip();cx.drawImage(full,0,0,W,H);cx.restore()}
+  // at 3 L the whole second artwork shows
+  const ta=lvl>=.999?1:0;topA+=(ta-topA)*Math.min(1,dt/500);
+  if(topA>.01){cx.save();cx.globalAlpha=topA;surf(W,ly,ph,amp);cx.lineTo(W,0);cx.lineTo(0,0);cx.closePath();cx.clip();cx.drawImage(full,0,0,W,H);cx.restore()}
+  // light edge of the moving surface, as in the artwork
+  if(lvl>0.001&&lvl<.999){surf(W,ly,ph,amp);cx.strokeStyle='rgba(235,255,255,.95)';cx.lineWidth=2*S;cx.shadowColor='#8ff5ff';cx.shadowBlur=8*S;cx.stroke();cx.shadowBlur=0}
+  // organ glow and the flow of water
+  cx.globalCompositeOperation='lighter';
+  for(const k in glow){const a=glow[k];if(a>0){const[x,y,r]=ORG[k];dot(x,y,r,a*.7);glow[k]=Math.max(0,a-dt/700)}}
+  if(flowT>=0){trail(FLOW,flowT);flowT+=dt/1350;if(flowT>1.15)flowT=-1}
+  if(legT>=0){for(const p of LEGS)trail(p,legT);legT+=dt/800;if(legT>1.15)legT=-1}
+  if(shine>0){cx.fillStyle=`rgba(150,245,255,${shine*.3})`;cx.fillRect(0,0,W,H);shine=Math.max(0,shine-dt/1400)}
+  cx.globalCompositeOperation='destination-in';cx.drawImage(mask,0,0,W,H);
+ }
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+let raf=0,flowing=false;
+function goTo(f,dur){
+ cancelAnimationFrame(raf);
+ if(reduce||dur<=0){lvl=f;return}
+ const a=lvl,t0=performance.now();
+ const step=t=>{const k=Math.min((t-t0)/dur,1),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;lvl=a+(f-a)*e;if(k<1)raf=requestAnimationFrame(step)};
+ raf=requestAnimationFrame(step);
+}
+function play(){
+ flowing=true;flowT=0;
+ SEQ.forEach(([k,t])=>setTimeout(()=>{glow[k]=1},t));
+ setTimeout(()=>{legT=0},1250);
+ setTimeout(()=>{flowing=false;goTo(frac(),1600);render()},1900);
+}
+
+/* ---- tips, prize and streaks ---- */
+const TIPS=[
+ ['Стакан сразу после пробуждения','Начни утро с 200 мл, пока не взялся за телефон и кофе. Это первый шаг из пятнадцати.'],
+ ['Пей по расписанию, а не по жажде','3 л — это 15 стаканов. С 8:00 до 22:00 получается примерно стакан каждые 56 минут.'],
+ ['Привяжи воду к привычкам','Стакан перед каждой едой, после каждого кофе и после каждой встречи. Привычки сами напомнят.'],
+ ['Держи бутылку на виду','Бутылка 0,5 л на столе — и ты выпиваешь её незаметно. Пустая — сразу отметь и налей новую.'],
+ ['Пей равномерно, а не залпом','Литр за раз хуже, чем четыре стакана за пару часов: вода усваивается спокойнее, и меньше бегать.'],
+ ['Добавь вкус','Лимон, мята, огурец, имбирь или пара ягод делают воду интереснее без сахара.'],
+ ['Жара и спорт — пей больше','В жару и после тренировки добавь 0,5–1 л сверх обычного — ты теряешь воду с потом.'],
+ ['Смотри на цвет','Светло-соломенный цвет мочи — хороший знак. Тёмный — пора пить.'],
+ ['Не добирай норму перед сном','Основной объём — до 20:00. Последний стакан — за час-два до сна, чтобы спать спокойно.'],
+];
+const IDEAS=['Массаж','Новая книга','Поход в кино','Красивая бутылка для воды','Спа-день','Ужин в любимом месте'];
+const TARGETS=[3,7,14,30];
+const BADGES=[[1,'Первый день с 3 л'],[3,'3 дня подряд'],[7,'Неделя подряд'],[14,'Две недели'],[30,'Месяц подряд']];
+let prize={text:'',target:7,from:''};
+try{Object.assign(prize,JSON.parse(localStorage.getItem(KEY+'.prize')||'{}'))}catch(e){}
+const cleanPrize=o=>({text:typeof o.text==='string'?o.text.slice(0,80):'',target:TARGETS.includes(o.target)?o.target:7,from:/^\d{4}-\d\d-\d\d$/.test(o.from||'')?o.from:''});
+prize=cleanPrize(prize);
+let pChain=Promise.resolve();
+function savePrize(){try{localStorage.setItem(KEY+'.prize',JSON.stringify(prize))}catch(e){}
+ if(col){const v={...prize};pChain=pChain.then(()=>col.doc('prize').set(v)).catch(()=>{})}}
+const shift=(k,n)=>{const [y,m,d]=k.split('-').map(Number),dt=new Date(y,m-1,d+n);return dkey(dt)};
+function streak(from){ // consecutive 3-L days ending today (or yesterday if today is not done yet)
+ let k=total(today)>=GOAL?today:shift(today,-1),n=0;
+ while(total(k)>=GOAL&&(!from||k>=from)){n++;k=shift(k,-1)}
+ return n;
+}
+function best(){const ks=Object.keys(days).filter(k=>total(k)>=GOAL).sort();let b=0,c=0,prev='';
+ for(const k of ks){c=prev&&shift(prev,1)===k?c+1:1;b=Math.max(b,c);prev=k}return b}
+const hm=h=>{h=Math.max(0,Math.min(h,23.99));return `${pad(Math.floor(h))}:${pad(Math.round((h%1)*60)%60)}`};
+function smart(){
+ const now=new Date(),h=now.getHours()+now.getMinutes()/60,t=total(today),rem=GOAL-t,L=list();
+ const exp=GOAL*Math.min(Math.max((h-8)/14,0),1),since=L.length?(Date.now()-L[L.length-1].t)/3.6e6:null;
+ if(t>=GOAL)return['Цель выполнена','Сегодня организм наполнен. Дальше пей по жажде — через силу больше не нужно.','Завтра в 8:00 всё начнётся заново.'];
+ if(h<8)return['Доброе утро','Начни день со стакана воды сразу после пробуждения.',`План на сегодня: 15 стаканов, примерно каждые 56 минут с 8:00 до 22:00.`];
+ if(h>=21&&rem>800)return['Поздний вечер',`До цели ${fmt(rem)} л. Не добирай всё перед сном: выпей стакан сейчас, а завтра начни раньше.`,'Основной объём лучше выпивать до 20:00.'];
+ if(since!==null&&since>=2&&h<21)return['Пора сделать глоток',`Последняя запись была ${Math.floor(since)} ч назад. Выпей стакан — так вода распределяется равномерно.`,`Сейчас ${fmt(t)} л из 3 л.`];
+ if(exp-t>=400)return['Ты отстаёшь от графика',`К ${hm(h)} по плану около ${fmt(Math.round(exp/100)*100)} л, а у тебя ${fmt(t)} л. Выпей 0,5 л в ближайший час.`,'Не залпом: бутылку можно растянуть на 15–20 минут.'];
+ if(t-exp>=400)return['Ты опережаешь график','Отличный темп! Дальше достаточно стакана раз в час.',`Осталось ${fmt(rem)} л.`];
+ const nx=8+(t+200)/GOAL*14;
+ return['Ты в графике',`Следующий стакан — около ${hm(Math.max(nx,h))}.`,`Осталось ${fmt(rem)} л, это ${Math.ceil(rem/200)} стаканов.`];
+}
+function renderTips(){
+ const [a,b,c]=smart();$('tipH').textContent=a;$('tipP').textContent=b;$('tipS').textContent=c;
+ const sn=streak(''),bs=Math.max(best(),sn);
+ $('stNow').textContent=sn;$('stBest').textContent=bs;
+ if(document.activeElement!==$('pText'))$('pText').value=prize.text;
+ $('pSeg').innerHTML=TARGETS.map(n=>`<button type="button" data-n="${n}" aria-pressed="${prize.target===n}">${n} ${n===3?'дня':'дней'}</button>`).join('');
+ const ps=Math.min(streak(prize.from),prize.target);
+ $('pBar').style.width=(ps/prize.target*100)+'%';
+ const name=prize.text.trim();
+ const won=ps>=prize.target;
+ $('pStat').textContent=won?`${prize.target} из ${prize.target} дней — получилось!`:`${ps} из ${prize.target} дней подряд. Осталось ${prize.target-ps}${name?' до приза «'+name+'»':''}.`;
+ $('pWon').hidden=!won;$('pWonT').textContent=name?`Приз заработан: ${name}. Порадуй себя!`:'Приз заработан! Впиши выше, чем ты себя наградишь.';
+ $('badges').innerHTML=BADGES.map(([n,l])=>`<li class="${bs>=n?'on':''}"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2C15 2 5 13 5 19a10 10 0 0 0 20 0C25 13 15 2 15 2Z" fill="${bs>=n?'#17d0e8':'#d6f1f6'}" stroke="${bs>=n?'#0a93ad':'#a9dbe5'}" stroke-width="1.5"/></svg>${l}</li>`).join('');
+}
+$('tl').innerHTML=TIPS.map(([h,t])=>`<li><b>${h}</b><span>${t}</span></li>`).join('');
+$('pIdeas').innerHTML=IDEAS.map(i=>`<button type="button">${i}</button>`).join('');
+$('pIdeas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prize.text=b.textContent;$('pText').value=prize.text;savePrize();renderTips()});
+let pT=0;
+$('pText').addEventListener('input',()=>{prize.text=$('pText').value.slice(0,80);clearTimeout(pT);pT=setTimeout(()=>{savePrize();renderTips()},700)});
+$('pSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prize.target=+b.dataset.n;savePrize();renderTips()});
+$('pNew').addEventListener('click',()=>{prize.from=shift(today,1);savePrize();renderTips()});
+setInterval(()=>{if(!$('v-tips').hidden||!$('v-prize').hidden)renderTips()},60000);
+
+/* ---- render ---- */
+function render(){
+ const t=total(today),f=frac();
+ $('amt').textContent=fmt(t);$('hAmt').textContent=fmt(t)+' л';$('tAmt').textContent=fmt(t)+' л';
+ $('barI').style.width=(f*100).toFixed(1)+'%';f>0?$('barI').removeAttribute('data-z'):$('barI').setAttribute('data-z','');
+ $('pb').setAttribute('aria-valuenow',t);
+ $('pct').textContent=Math.round(t/GOAL*100)+'%';
+ $('left').textContent=t>=GOAL?'цель выполнена':`осталось ${fmt(GOAL-t)} л`;
+ const L=list();
+ $('log').innerHTML=L.length?L.map((e,i)=>({e,i})).reverse().map(({e,i})=>{const d=new Date(e.t);
+  return `<li><time>${pad(d.getHours())}:${pad(d.getMinutes())}</time><span>${NAMES[e.ml]}</span><span class="ml">+${e.ml>=500?fmt(e.ml)+' л':e.ml+' мл'}</span><button class="x" data-i="${i}" aria-label="Удалить запись">×</button></li>`}).join('')
+  :'<li class="empty">Пока ни глотка. Нажми на стакан или бутылку.</li>';
+ $('undo').disabled=!L.length;
+ const W=[];for(let i=6;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);W.push(dt)}
+ const maxv=Math.max(GOAL*1.15,...W.map(dt=>total(dkey(dt)))),gl=(GOAL/maxv*100).toFixed(1);
+ $('week').innerHTML=W.map(dt=>{const k=dkey(dt),v=total(k);
+  return `<div class="col${k===today?' today':''}"><span class="v">${v?fmt(v):'—'}</span><div class="t"><b style="bottom:${gl}%"></b><i style="height:${(v/maxv*100).toFixed(1)}%"></i></div><span class="d">${dt.toLocaleDateString('ru-RU',{weekday:'short'})}</span></div>`}).join('');
+ const vals=W.map(dt=>total(dkey(dt)));
+ $('avg').textContent=fmt(Math.round(vals.reduce((a,b)=>a+b,0)/7/10)*10)+' л';
+ $('hit').textContent=vals.filter(v=>v>=GOAL).length+' из 7';
+ $('done').classList.toggle('on',t>=GOAL&&!flowing);
+ renderTips();
+ if(!flowing)goTo(f,700);
+}
+
+function drink(ml,btn){
+ const was=total(today);
+ list().push({t:Date.now(),ml});save(today);
+ const tt=document.createElement('span');tt.className='toast';tt.textContent='+'+(ml>=500?fmt(ml)+' л':ml+' мл');btn.appendChild(tt);setTimeout(()=>tt.remove(),1300);
+ btn.classList.add('tap');setTimeout(()=>btn.classList.remove('tap'),180);
+ if(reduce){render();return}
+ flowing=true;render();play();
+ if(was<GOAL&&total(today)>=GOAL)setTimeout(()=>{shine=1},3400);
+}
+document.querySelectorAll('.cup').forEach(b=>b.addEventListener('click',()=>drink(+b.dataset.ml,b)));
+$('undo').addEventListener('click',()=>{if(list().pop()){save(today);render()}});
+$('log').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;list().splice(+b.dataset.i,1);save(today);render()});
+function route(){const v={'#history':'hist','#tips':'tips','#prizes':'prize'}[location.hash]||'track';
+ $('v-track').hidden=v!=='track';$('v-hist').hidden=v!=='hist';$('v-tips').hidden=v!=='tips';$('v-prize').hidden=v!=='prize';if(v==='tips'||v==='prize')renderTips();
+ document.querySelectorAll('.tabs a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(v==='track')size()}
+addEventListener('hashchange',route);route();
+setInterval(()=>{const k=dkey();if(k!==today){today=k;render()}},30000);
+render();
+
+/* ---- sync to the viewer's account when available ---- */
+(async()=>{try{
+ if(!window.claude||!claude.use)return;
+ const db=await claude.use('db');const u=db&&await claude.use('user');const id=u&&await u.id();
+ if(!id)return;
+ col=db.collection('data/users/'+id);let first=true;
+ col.onSnapshot(s=>{
+  const remote={};let rp=null;for(const doc of s.docs){if(!doc.exists)continue;if(doc.id==='prize')rp=cleanPrize(doc.data()||{});else if(/^\d{4}-\d\d-\d\d$/.test(doc.id))remote[doc.id]=clean((doc.data()||{}).entries)}
+  if(rp&&!(first&&!rp.text&&prize.text)){prize=rp;try{localStorage.setItem(KEY+'.prize',JSON.stringify(prize))}catch(e){}}else if(first&&prize.text)savePrize();
+  if(first){first=false;
+   const keys=new Set([...Object.keys(days),...Object.keys(remote)]);
+   for(const k of keys){const m=new Map();for(const e of [...(remote[k]||[]),...(days[k]||[])])m.set(e.t+':'+e.ml,e);
+    const merged=[...m.values()].sort((a,b)=>a.t-b.t);days[k]=merged;if(merged.length!==(remote[k]||[]).length)save(k)}
+  }else{for(const k in remote)days[k]=remote[k]}
+  try{localStorage.setItem(KEY,JSON.stringify(days))}catch(e){}
+  $('note').textContent='Записи сохраняются в вашем аккаунте и видны только вам. Новый день начинается в полночь.';
+  if(!flowing)render();
+ },()=>{});
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
